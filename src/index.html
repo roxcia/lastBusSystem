@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>公交路径查询系统</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #f4f7f6; display: flex; justify-content: center; padding-top: 50px; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 450px; }
+        h2 { text-align: center; color: #333; }
+        .input-row { margin: 20px 0; display: flex; gap: 10px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 10px 20px; background: #2ecc71; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        #res { margin-top: 20px; background: #fafafa; padding: 15px; border-left: 5px solid #2ecc71; white-space: pre-wrap; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🚌 城市公交导航</h2>
+        <div class="input-row">
+            <input type="text" id="f" placeholder="起点站 (如: 中山路 或 S1)">
+            <input type="text" id="t" placeholder="终点站 (如: 兴工街 或 S5)">
+            <button onclick="query()">查询</button>
+        </div>
+        <div id="res">等待查询...</div>
+        <p style="font-size: 12px; color: #999;">注：若无正式文件，请查看生成的 bus_data_generated.txt 里的 S 编号进行查询。</p>
+    </div>
+    <script>
+        async function query() {
+            const f = document.getElementById('f').value;
+            const t = document.getElementById('t').value;
+            const res = document.getElementById('res');
+            if(!f || !t) return alert("请输入完整站点");
+            res.innerText = "正在检索最优路径...";
+            try {
+                const r = await fetch(`http://localhost:8080/api/search?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}`);
+                res.innerText = await r.text();
+            } catch (e) { res.innerText = "无法连接后端，请检查 Main 是否运行。"; }
+        }
+    </script>
+</body>
+</html>
